@@ -13,8 +13,8 @@ The code tests whether the rises and the falls of a time series are symmetric on
 | `simulations.R` | Section IV: Tables I, II, III and Figure 1 |
 | `robustness.R` | Section IV: Tables IV, V and Figures 2, 3 |
 | `application_1.R` | Section V A, Nile river: Table VI and Figure 4 |
-| `application_3.R` | Section V B, Colorado River: Tables VII, VIII, IX and Figure 5 |
-| `application_2.R` | Section V C, global temperature: Tables X, XI, XII, XIII and Figure 6 |
+| `application_2.R` | Section V B, Colorado River: Tables VII, VIII, IX and Figure 5 |
+| `application_3.R` | Section V C, global temperature: Tables X, XI, XII, XIII and Figure 6 |
 
 `loadpackages.R` and `main_functions.R` are called by the other scripts.
 
