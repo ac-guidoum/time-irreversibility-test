@@ -1,5 +1,5 @@
 ## Simulations of Section 4.
-##   A. Variance of sqrt(N) B_{n,1}(p): Table 1 and Fig. 2(d)-(f)
+##   A. Variance of sqrt(N) B_{n,1}(p): Table 1 and Fig. 2(d)-(g)
 ##   B. Bias of the naive one-sided exponents: Fig. 2(a)-(c)
 ##   C. Size and power of the symmetry test: Table 3
 ##   D. Estimation of H with a drift: Table 2
@@ -192,7 +192,7 @@ writeLines(c(
   "\\midrule", rows, "\\bottomrule", "\\end{tabular}", "\\end{table}"),
   file.path(path_tab, "tab_hurst.tex"))
 
-## Figure 2: (a)-(c) naive bias, theory vs Monte Carlo; (d)-(f) normal QQ-plots
+## Figure 2: (a)-(c) naive bias, theory vs Monte Carlo; (d)-(g) normal QQ-plots
 Hgrid <- seq(0.15, 0.95, by = 0.01)
 th_df <- rbindlist(lapply(c(0.25, 0.5, 1), function(b) rbindlist(lapply(c("minus", "plus"), function(s)
   data.table(H = Hgrid, bg = b, side = s,
