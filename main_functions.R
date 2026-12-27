@@ -1,6 +1,6 @@
 ## Functions used in the simulations and in the applications.
 ## Model: X_t = X_0 + beta t + gamma W_t^H, observed at t = 0, 1, ..., n.
-## The notation is that of Sections II and III of the paper.
+## The notation is that of Sections 2 and 3 of the paper.
 
 ## Simulation of fractional Gaussian noise (exact, Davies-Harte)
 fgn_dh <- function(n, H) {
@@ -30,7 +30,7 @@ pi_p <- function(p, theta) {
               rel.tol = 1e-10)$value, numeric(1))
 }
 
-## closed form (12):  pi_p^{(q)}(0) = Gamma(p+1) / (2^{(p-q)/2+1} Gamma(1+(p-q)/2))
+## closed form (14):  pi_p^{(q)}(0) = Gamma(p+1) / (2^{(p-q)/2+1} Gamma(1+(p-q)/2))
 dpi0 <- function(p, q) {
   a <- 1 + (p - q) / 2
   ifelse(a <= 0 & abs(a - round(a)) < 1e-12, 0,
@@ -49,7 +49,7 @@ odd_weights <- function(p, Q = 401) {
   list(q = q, w = w)
 }
 
-## V_3(p) = E|Z|^{2p} - c_1^2   (proposition "Hermite ranks", part (c))
+## V_3(p) = E|Z|^{2p} - c_1^2   (Lemma 3, part (c))
 V3 <- function(p) 2^p * gamma(p + 0.5) / sqrt(pi) - (2 * dpi0(p, 1))^2
 
 ## E|Z|^p

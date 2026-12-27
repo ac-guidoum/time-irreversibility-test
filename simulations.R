@@ -1,8 +1,8 @@
-## Simulations of Section IV.
-##   A. Variance of sqrt(N) B_{n,1}(p): Table I and Fig. 1(d)-(f)
-##   B. Bias of the naive one-sided exponents: Fig. 1(a)-(c)
-##   C. Size and power of the symmetry test: Table II
-##   D. Estimation of H with a drift: Table III
+## Simulations of Section 4.
+##   A. Variance of sqrt(N) B_{n,1}(p): Table 1 and Fig. 2(d)-(f)
+##   B. Bias of the naive one-sided exponents: Fig. 2(a)-(c)
+##   C. Size and power of the symmetry test: Table 3
+##   D. Estimation of H with a drift: Table 2
 ## The results are stored in results/; RERUN <- TRUE computes them again.
 
 source("loadpackages.R")
@@ -48,12 +48,16 @@ sim_var <- function(d) {
   }, numeric(1))
 }
 simA <- run_design(desA, sim_var, "simA_variance.rds")
-## order p = 2.5 (zone III of Fig. 3)
+## order p = 2.5 (zone III of Fig. 4)
 desA2 <- expand.grid(p = 2.5, H = unique(desA$H), n = unique(desA$n), M = 2000)
 simA2 <- run_design(desA2, sim_var, "simA2_variance.rds", seed = SEED + 1L)
 
-tabA <- data.table(rbind(desA, desA2))
-tabA[, var_mc := vapply(c(simA$res, simA2$res), var, numeric(1))]
+## anti-persistent increments, H = 0.2
+desA3 <- expand.grid(p = c(0.5, 1.5, 2.5), H = 0.2, n = unique(desA$n), M = 2000)
+simA3 <- run_design(desA3, sim_var, "simA3_variance.rds", seed = SEED + 2L)
+
+tabA <- data.table(rbind(desA, desA2, desA3))
+tabA[, var_mc := vapply(c(simA$res, simA2$res, simA3$res), var, numeric(1))]
 pv <- tabA$p; Hv <- tabA$H; nv <- tabA$n
 tabA[, s2_N := unlist(future_lapply(seq_len(.N), function(i) sigma2_B(pv[i], Hv[i], N = nv[i]),
                                     future.seed = TRUE, future.globals = c(GLOB, "pv", "Hv", "nv")))]
@@ -82,6 +86,16 @@ simC <- run_design(desC, function(d) {
     c(stats_path(X, P_TEST, K_REG), dH_adfa = adfa_dH(X))
   }, numeric(7)))
 }, "simC_test.rds")
+## anti-persistent increments, H = 0.2
+desC2 <- expand.grid(H = 0.2, n = c(1024, 4096), a = 0, M = 2000)
+simC2 <- run_design(desC2, function(d) {
+  t(vapply(seq_len(d$M), function(m) {
+    X <- fbm_drift(d$n, d$H, beta = BETA)
+    c(stats_path(X, P_TEST, K_REG), dH_adfa = adfa_dH(X))
+  }, numeric(7)))
+}, "simC2_test.rds", seed = SEED + 3L)
+desC <- rbind(desC, desC2)
+simC <- list(design = desC, res = c(simC$res, simC2$res))
 
 grids <- lapply(c(1024, 4096), function(n) sigma2_grid(P_TEST, N = n))
 names(grids) <- c("1024", "4096")
@@ -90,7 +104,7 @@ Tn_of <- function(r, n) T_stat(r[, "B"], r[, "H_centred"], r[, "log_gamma"], P_T
 resC <- data.table(desC)
 resC[, size_or_power_T := vapply(seq_len(.N), function(i)
   mean(abs(Tn_of(simC$res[[i]], n[i])) > qnorm(0.975)), numeric(1))]
-## power of T_n for the design points of Table II that are not in desC
+## power of T_n for the design points of Table 3 that are not in desC
 desP <- expand.grid(H = c(0.3, 0.5, 0.6, 0.7, 0.75, 0.8), n = c(1024, 4096),
                     a = c(0.01, 0.02, 0.03, 0.05), M = 1000)
 desP <- desP[!(desP$n == 4096 & desP$H %in% c(0.6, 0.75)), ]
@@ -100,13 +114,23 @@ simP <- run_design(desP, function(d) {
     stats_path(X, P_TEST, K_REG)
   }, numeric(6)))
 }, "simP_power.rds")
+## anti-persistent increments, H = 0.2
+desP2 <- expand.grid(H = 0.2, n = c(1024, 4096), a = c(0.01, 0.02, 0.03, 0.05), M = 1000)
+simP2 <- run_design(desP2, function(d) {
+  t(vapply(seq_len(d$M), function(m) {
+    X <- fbm_drift(d$n, d$H, beta = BETA, increments = alt_increments(d$n, d$H, d$a))
+    stats_path(X, P_TEST, K_REG)
+  }, numeric(6)))
+}, "simP2_power.rds", seed = SEED + 4L)
+desP <- rbind(desP, desP2)
+simP <- list(design = desP, res = c(simP$res, simP2$res))
 resP <- data.table(desP)
 resP[, size_or_power_T := vapply(seq_len(.N), function(i)
   mean(abs(Tn_of(simP$res[[i]], n[i])) > qnorm(0.975)), numeric(1))]
 resT <- rbind(resC[, .(H, n, a, size_or_power_T)], resP[, .(H, n, a, size_or_power_T)])
 
 ## A-DFA with oracle Monte Carlo thresholds from the null runs (same H and n)
-thr <- resC[a == 0, .(H, n, idx = .I)]
+thr <- resC[, .(H, n, a, idx = .I)][a == 0]
 thr[, c("lo", "hi") := as.list(quantile(simC$res[[idx]][, "dH_adfa"], c(0.025, 0.975), na.rm = TRUE)), by = idx]
 resC[, power_adfa := vapply(seq_len(.N), function(i) {
   th <- thr[H == resC$H[i] & n == resC$n[i]]
@@ -117,8 +141,8 @@ resC[, power_adfa := vapply(seq_len(.N), function(i) {
 ## Tables (LaTeX) and figures (ggplot2)
 f2 <- function(x, d = 2) ifelse(is.finite(x), sprintf(paste0("$%.", d, "f$"), x), "$\\infty$")
 
-## Table I: simulated variances and their limit
-rows <- sapply(c(0.3, 0.5, 0.6, 0.7, 0.75, 0.8, 0.9), function(h) {
+## Table 1: simulated variances and their limit
+rows <- sapply(c(0.2, 0.3, 0.5, 0.6, 0.7, 0.75, 0.8, 0.9), function(h) {
   cells <- unlist(lapply(c(0.5, 1.5, 2.5), function(pp) {
     s <- tabA[p == pp & H == h][order(n)]
     c(f2(s$var_mc, 3), f2(s$s2_inf[1], 3))
@@ -135,8 +159,8 @@ writeLines(c(
   "\\midrule", rows, "\\bottomrule", "\\end{tabular}", "\\end{table}"),
   file.path(path_tab, "tab_variance.tex"))
 
-## Table II: rejection rate of T_n under symmetry (a = 0) and asymmetry (a > 0)
-rows <- sapply(c(0.3, 0.5, 0.6, 0.7, 0.75, 0.8), function(h) {
+## Table 3: rejection rate of T_n under symmetry (a = 0) and asymmetry (a > 0)
+rows <- sapply(c(0.2, 0.3, 0.5, 0.6, 0.7, 0.75, 0.8), function(h) {
   cells <- unlist(lapply(c(1024, 4096), function(nn)
     resT[H == h & n == nn & a %in% c(0, 0.01, 0.02, 0.03, 0.05)][order(a)]$size_or_power_T * 100))
   paste0("$", sprintf("%.2f", h), "$ & ", paste(f2(cells, rep(c(2, 1, 1, 1, 1), 2)), collapse = " & "), " \\\\")
@@ -150,8 +174,8 @@ writeLines(c(
   "\\midrule", rows, "\\bottomrule", "\\end{tabular}", "\\end{table*}"),
   file.path(path_tab, "tab_test.tex"))
 
-## Table III: estimation of H (mean and RMSE)
-rows <- sapply(c(0.3, 0.5, 0.6, 0.7, 0.75, 0.8), function(h) {
+## Table 2: estimation of H (mean and RMSE)
+rows <- sapply(c(0.2, 0.3, 0.5, 0.6, 0.7, 0.75, 0.8), function(h) {
   r <- simC$res[[which(desC$a == 0 & desC$H == h & desC$n == 4096)]]
   est <- sapply(c("H_centred", "H_naive_minus", "H_qv2"), function(v) {
     e <- r[is.finite(r[, v]), v]
@@ -168,7 +192,7 @@ writeLines(c(
   "\\midrule", rows, "\\bottomrule", "\\end{tabular}", "\\end{table}"),
   file.path(path_tab, "tab_hurst.tex"))
 
-## Figure 1: (a)-(c) naive bias, theory vs Monte Carlo; (d)-(f) normal QQ-plots
+## Figure 2: (a)-(c) naive bias, theory vs Monte Carlo; (d)-(f) normal QQ-plots
 Hgrid <- seq(0.15, 0.95, by = 0.01)
 th_df <- rbindlist(lapply(c(0.25, 0.5, 1), function(b) rbindlist(lapply(c("minus", "plus"), function(s)
   data.table(H = Hgrid, bg = b, side = s,
@@ -192,16 +216,16 @@ pa <- ggplot(th_df, aes(H, bias, colour = side, linetype = side, shape = side)) 
   coord_cartesian(ylim = c(-2.2, 1.2)) +
   labs(x = "Hurst index H", y = "bias of the naive exponent")
 
-qq_df <- rbindlist(lapply(c(0.3, 0.6, 0.9), function(h) {
-  v <- simA$res[[which(desA$p == 1.5 & desA$H == h & desA$n == 16384)]]
+qq_df <- rbindlist(lapply(c(0.2, 0.5, 0.8, 0.9), function(h) {
+  v <- c(simA$res, simA3$res)[[which(rbind(desA, desA3)$p == 1.5 & rbind(desA, desA3)$H == h & rbind(desA, desA3)$n == 16384)]]
   z <- sort((v - mean(v)) / sd(v))
   data.table(H = h, theo = qnorm(ppoints(length(z))), emp = z)
 }))
-lab_qq <- c(`0.3` = "(d) H = 0.30", `0.6` = "(e) H = 0.60", `0.9` = "(f) H = 0.90")
+lab_qq <- c(`0.2` = "(d) H = 0.20", `0.5` = "(e) H = 0.50", `0.8` = "(f) H = 0.80", `0.9` = "(g) H = 0.90")
 pb <- ggplot(qq_df, aes(theo, emp)) +
   geom_abline(slope = 1, intercept = 0, linewidth = 0.5, colour = COL_UP) +
   geom_point(size = 0.7) +
-  facet_wrap(~H, labeller = as_labeller(lab_qq)) +
+  facet_wrap(~H, nrow = 1, labeller = as_labeller(lab_qq)) +
   labs(x = "standard normal quantiles", y = "sample quantiles")
 
 ggsave(file.path(path_fig, "fig_bias_qq.pdf"), pa / pb,

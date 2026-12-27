@@ -24,7 +24,7 @@ path_res <- "results"
 for (d in c(path_fig, path_tab, path_res)) dir.create(d, showWarnings = FALSE, recursive = TRUE)
 
 ## ggplot2 theme
-## final width of a two-column AIP figure (inches); all text is at least 8 pt
+## final width of a two-column figure (inches); all text is at least 8 pt
 FIG_WIDTH <- 6.69
 theme_paper <- function() {
   theme_minimal(base_size = 11) +
