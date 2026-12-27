@@ -17,7 +17,7 @@ The code tests whether the rises and the falls of a time series are symmetric on
 | `application_2.R` | Section 5.2, Nile river: Table 12 and Figure 8 |
 | `application_3.R` | Section 5.3, Gila River: Tables 13 to 16 and Figure 9 |
 
-`loadpackages.R` and `main_functions.R` are called by the other scripts.
+`loadpackages.R` and `main_functions.R` are called by the other scripts. Table 17 (Section 5.4) has no script of its own: it summarizes the results of the three applications.
 
 ## Running the code
 
