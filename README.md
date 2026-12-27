@@ -1,6 +1,6 @@
 # time-irreversibility-test
 
-R code for the paper "Spurious and genuine time irreversibility in fractional time series with drift: Global temperature and river flows".
+R code for the paper "Spurious and genuine time irreversibility in fractional time series with drift: Applications to global temperature and river flows".
 
 The code tests whether the rises and the falls of a time series are symmetric once its linear trend is removed. The model is a fractional Brownian motion with drift.
 
