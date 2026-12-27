@@ -1,4 +1,4 @@
-## Gila River near Gila, New Mexico, Section 5.3: Tables 12 to 15, Figure 8.
+## Gila River near Gila, New Mexico, Section 5.3: Tables 13 to 16, Figure 9.
 ## Mean daily discharge, USGS station 09430500 (parameter 00060):
 ## https://waterdata.usgs.gov/monitoring-location/09430500/
 ## Decision rule fixed before the data were opened: rises rarer but larger than

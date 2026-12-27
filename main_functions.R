@@ -302,7 +302,7 @@ hvg_kld <- function(x) {
 }
 
 ## natural visibility graph: the maximum of a segment separates its two sides
-nvg_kld <- function(x) {
+nvg_degrees <- function(x) {
   n <- length(x)
   out <- inn <- integer(n)
   lo <- hi <- integer(n + 1)
@@ -334,7 +334,20 @@ nvg_kld <- function(x) {
       hi[top] <- m - 1L
     }
   }
-  degree_kld(out, inn)
+  list(out = out, inn = inn)
+}
+nvg_kld <- function(x) {
+  d <- nvg_degrees(x)
+  degree_kld(d$out, d$inn)
+}
+
+## exponent of the degree distribution P(k) ~ k^(-g) of the natural visibility
+## graph for k >= kmin, by maximum likelihood (Cadiz et al., 2025)
+nvg_exponent <- function(x, kmin = 7) {
+  d <- nvg_degrees(x)
+  k <- d$out + d$inn
+  k <- k[k >= kmin]
+  1 + length(k) / sum(log(k / (kmin - 0.5)))
 }
 
 ## Parallel Monte Carlo driver: each design point is split into chunks

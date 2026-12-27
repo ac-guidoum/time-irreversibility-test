@@ -1,9 +1,10 @@
 ## Simulations of Section 4 (continued), to be run after simulations.R.
 ##   E. Order p and type of asymmetry: Fig. 4
-##   F. Non-Gaussian increments (Table 4) and change of slope (Table 6)
+##   F. Non-Gaussian increments (Table 4) and change of slope (Table 7)
 ##   S. Bootstrap version for short series (Table 5)
 ##   G. Other changes of slope: text of Section 4
 ##   H. Visibility graphs and A-DFA: Fig. 3
+##   V. Short series, test and visibility graphs: Table 6 and Fig. 5
 ## The results are stored in results/; delete them to compute them again.
 
 source("loadpackages.R")
@@ -186,3 +187,58 @@ fig2 <- ggplot(pw, aes(a, power, colour = method, shape = method, linetype = met
   scale_shape_manual(values = c(16, 15, 17), labels = labm, name = NULL) +
   labs(x = "asymmetry parameter a", y = "rejection rate")
 ggsave(file.path(path_fig, "fig_power.pdf"), fig2, width = FIG_WIDTH, height = 3.4, device = cairo_pdf)
+
+## V. Short series: bootstrap version, horizontal visibility graph with oracle
+## thresholds, and exponent of the natural visibility graph
+N_SHORT <- c(100, 250, 500, 1000)
+desV <- CJ(H = H_ROB, n = N_SHORT, a = c(0, 0.1, 0.2), M = 2000)
+simV <- run_chunks(desV, function(d, m) t(vapply(seq_len(m), function(r) {
+  y <- alt_increments(d$n, d$H, d$a)
+  X <- c(0, cumsum(y))
+  c(p_boot = boot_pvalue(y), hvg = hvg_kld(X - seq(0, X[d$n + 1], length.out = d$n + 1)))
+}, numeric(2))), "simV_short_power.rds", 55L)
+resV <- simV$res[, {
+  k <- desV[.BY$i]
+  z <- simV$res[i == which(desV$H == k$H & desV$n == k$n & desV$a == 0), hvg]
+  .(test = mean(p_boot <= 0.05), HVG = mean(hvg > quantile(z, 0.95)))
+}, by = i]
+resV <- cbind(desV[resV$i, .(H, a, n)], resV[, .(test, HVG)])
+cat("V. short series: rejection rates of the bootstrap version and of the visibility graph\n")
+print(dcast(resV, a + H ~ n, value.var = c("test", "HVG")))
+
+desW <- CJ(H = H_ROB, n = c(N_SHORT, 2000, 5000), M = 1000)
+simW <- run_chunks(desW, function(d, m) matrix(vapply(seq_len(m), function(r)
+  nvg_exponent(cumsum(fgn_dh(d$n, d$H))), numeric(1)), ncol = 1, dimnames = list(NULL, "g")),
+  "simV_exponent.rds", 56L)
+resW <- simW$res[, .(mean = mean(g), low = quantile(g, 0.025), high = quantile(g, 0.975)), by = i]
+resW <- cbind(desW[resW$i, .(H, n)], resW[, .(mean, low, high)])
+cat("exponent of the visibility graph: mean and 95% interval\n")
+print(resW)
+
+## Figure 5: (a) exponent of the visibility graph and (b) rejection rates, against the length
+labH <- c(`0.2` = "H = 0.20", `0.5` = "H = 0.50", `0.8` = "H = 0.80")
+g1 <- ggplot(resW, aes(n, mean, colour = factor(H), fill = factor(H), shape = factor(H))) +
+  geom_ribbon(aes(ymin = low, ymax = high), alpha = 0.2, colour = NA) +
+  geom_vline(xintercept = 1000, linetype = "dashed", linewidth = 0.6) +
+  geom_line(linewidth = 0.6) + geom_point(size = 2.2) +
+  facet_wrap(~"(a) Exponent of the natural graph") +
+  scale_x_log10(breaks = c(100, 250, 500, 1000, 2000, 5000), minor_breaks = NULL) +
+  scale_colour_manual(values = c("#1f78b4", "#636363", "#b8860b"), labels = labH, name = NULL) +
+  scale_fill_manual(values = c("#1f78b4", "#636363", "#b8860b"), labels = labH, name = NULL) +
+  scale_shape_manual(values = c(16, 15, 17), labels = labH, name = NULL) +
+  labs(x = "length of the series (log scale)", y = "estimated exponent") +
+  theme(legend.key.width = unit(0.6, "cm"), legend.text = element_text(size = 9, face = "bold.italic"))
+pwV <- melt(resV[H == 0.5 & a == 0.1], id.vars = c("H", "a", "n"), variable.name = "method", value.name = "power")
+labV <- c(test = "symmetry test", HVG = "horizontal graph")
+g2 <- ggplot(pwV, aes(n, power, colour = method, shape = method, linetype = method)) +
+  geom_hline(yintercept = 0.05, linetype = "dotted", linewidth = 0.6) +
+  geom_line(linewidth = 0.6) + geom_point(size = 2.2) +
+  facet_wrap(~"(b) Rejection rate, H = 0.50, a = 0.1") +
+  scale_x_log10(breaks = N_SHORT, minor_breaks = NULL) +
+  scale_y_continuous(labels = scales::percent, limits = c(0, 1)) +
+  scale_colour_manual(values = c(COL_UP, "#7570b3"), labels = labV, name = NULL) +
+  scale_shape_manual(values = c(16, 15), labels = labV, name = NULL) +
+  scale_linetype_manual(values = c("solid", "longdash"), labels = labV, name = NULL) +
+  labs(x = "length of the series (log scale)", y = "rejection rate") +
+  theme(legend.key.width = unit(0.8, "cm"), legend.text = element_text(size = 9, face = "bold.italic"))
+ggsave(file.path(path_fig, "fig_length.pdf"), g1 + g2, width = FIG_WIDTH, height = 3.1, device = cairo_pdf)

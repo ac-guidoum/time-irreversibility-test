@@ -12,10 +12,10 @@ The code tests whether the rises and the falls of a time series are symmetric on
 | `main_functions.R` | Functions: simulation of the model, estimators of H, symmetry test and its bootstrap version, A-DFA, visibility graphs |
 | `figure_1.R` | Section 1: Figure 1 |
 | `simulations.R` | Section 4: Tables 1, 2, 3 and Figure 2 |
-| `robustness.R` | Section 4: Tables 4, 5, 6 and Figures 3, 4 |
-| `application_1.R` | Section 5.1, global temperature: Tables 7, 8, 9, 10 and Figures 5, 6 |
-| `application_2.R` | Section 5.2, Nile river: Table 11 and Figure 7 |
-| `application_3.R` | Section 5.3, Gila River: Tables 12 to 15 and Figure 8 |
+| `robustness.R` | Section 4: Tables 4, 5, 6, 7 and Figures 3, 4, 5 |
+| `application_1.R` | Section 5.1, global temperature: Tables 8, 9, 10, 11 and Figures 6, 7 |
+| `application_2.R` | Section 5.2, Nile river: Table 12 and Figure 8 |
+| `application_3.R` | Section 5.3, Gila River: Tables 13 to 16 and Figure 9 |
 
 `loadpackages.R` and `main_functions.R` are called by the other scripts.
 
@@ -32,9 +32,9 @@ Rscript application_2.R
 Rscript application_3.R
 ```
 
-The figures are saved in `../Figures/`. Tables 1, 2, 3, 8 and 11 are saved in LaTeX in `../Tables/`, and the numbers of the other tables are printed in the console.
+The figures are saved in `../Figures/`. Tables 1, 2, 3, 9 and 12 are saved in LaTeX in `../Tables/`, and the numbers of the other tables are printed in the console.
 
-The simulations of Section 4 are already stored in `results/`, so `simulations.R` and `robustness.R` take less than one minute. To run these simulations again, delete the files `sim*.rds`: this takes about 6 minutes for `simulations.R` and up to 90 minutes for `robustness.R` on 11 cores. Each application takes one to two minutes. The random seeds are fixed, and the results do not depend on the number of cores.
+The simulations of Section 4 are already stored in `results/`, so `simulations.R` and `robustness.R` take less than one minute. To run these simulations again, delete the files `sim*.rds`: this takes about 6 minutes for `simulations.R` and up to 105 minutes for `robustness.R` on 11 cores. Each application takes one to two minutes. The random seeds are fixed, and the results do not depend on the number of cores.
 
 ## Data
 

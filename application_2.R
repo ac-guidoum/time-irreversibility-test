@@ -1,4 +1,4 @@
-## Nile river, Section 5.2: Table 11 and Figure 7.
+## Nile river, Section 5.2: Table 12 and Figure 8.
 ## Annual flows at Aswan, 1871-1970 (n = 100, data set Nile of R), and annual
 ## minima at Roda, 622-1284 (n = 663, data set NileMin of longmemo).
 ## The model is fitted to the storage balance X_t = sum_{j <= t} (y_j - mean(y)).
@@ -158,7 +158,7 @@ YEARS_AXIS <- c(1871, 1898, 1920, 1945, 1970)
 COL_COR <- "#7570b3"
 flows <- data.table(year = years, flow = KM3 * y_f, level = KM3 * (y_f - z_f),
                     panel = "(a) Annual flows at Aswan")
-## the periods before and after the shift, shaded and numbered as in Figure 5
+## the periods before and after the shift, shaded and numbered as in Figure 6
 zones <- data.table(xmin = c(1871, 1898.5), xmax = c(1898.5, 1970), zone = c("I", "II"),
                     panel = flows$panel[1])
 p_a <- ggplot(flows, aes(year, flow)) +
