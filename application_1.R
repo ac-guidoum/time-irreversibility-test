@@ -1,4 +1,4 @@
-## Global temperature, Section 5.1: Tables 8, 9, 10, 11 and Figures 6, 7.
+## Global temperature, Section 5.1: Tables 7, 8, 9, 10 and Figures 6, 7.
 ## HadCRUT5 monthly anomalies, version 5.2.0.0 (deg C, relative to 1961-1990):
 ## https://www.metoffice.gov.uk/hadobs/hadcrut5/
 ## The model is fitted to the anomalies on each segment of the trend.
@@ -54,7 +54,7 @@ if (file.exists(f_brk)) {
 n_a <- length(y_a)
 bic <- vapply(brk, function(z) n_a * log(z$rss / n_a) + (2 + 2 * z$m) * log(n_a), numeric(1))
 print(data.table(m = 0:MMAX, breaks = vapply(brk, function(z) paste(z$b, collapse = " "), ""), BIC = round(bic, 1)))
-## Table 8: residual standard deviation and BIC, difference with the smallest BIC
+## Table 7: residual standard deviation and BIC, difference with the smallest BIC
 print(data.table(m = 0:MMAX, resid_sd = round(vapply(brk, function(z) sqrt(z$rss / n_a), numeric(1)), 4),
                  BIC = round(bic, 1), diff = round(bic - min(bic), 1)))
 BREAKS <- brk[[which.min(bic)]]$b
@@ -98,7 +98,7 @@ print(res_temp[, lapply(.SD, function(v) if (is.numeric(v)) round(v, 3) else v)]
 saveRDS(res_temp, file.path(path_res, "application_1_temperature.rds"))
 
 ## gap between the exponents of the rises and falls as the longest lag K
-## increases (Table 10 and Figure 7): observed, predicted by the proposition
+## increases (Table 9 and Figure 7): observed, predicted by the proposition
 ## "Drift-induced bias", and 95% intervals over M series simulated from the
 ## symmetric model with and without trend
 KMAX <- 24
@@ -151,7 +151,7 @@ gap_temp <- rbindlist(lapply(seq_len(nrow(res_temp)), function(i) {
 saveRDS(gap_temp, file.path(path_res, "application_1_gap.rds"))
 print(gap_temp[K %in% c(10, 24), lapply(.SD, function(v) if (is.numeric(v)) round(v, 4) else v)])
 
-## durations over which the model is reliable (Table 11): observed standard
+## durations over which the model is reliable (Table 10): observed standard
 ## deviation and frequency of the rises, and 95% intervals over 10000
 ## series simulated from the model fitted on the last segment
 DURATIONS <- c(1, 6, 12, 24, 30, 36, 60, 120)

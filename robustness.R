@@ -1,10 +1,9 @@
 ## Simulations of Section 4 (continued), to be run after simulations.R.
 ##   E. Order p and type of asymmetry: Fig. 4
-##   F. Non-Gaussian increments (Table 4) and change of slope (Table 7)
-##   S. Bootstrap version for short series (Table 5)
+##   F. Non-Gaussian increments (Table 4) and change of slope (Table 6)
 ##   G. Other changes of slope: text of Section 4
 ##   H. Visibility graphs and A-DFA: Fig. 3
-##   V. Short series, test and visibility graphs: Table 6 and Fig. 5
+##   V. Short series, test and visibility graphs: Table 5 and Fig. 5
 ## The results are stored in results/; delete them to compute them again.
 
 source("loadpackages.R")
@@ -119,18 +118,6 @@ summary_F <- function(sim, des) {
 resF <- summary_F(simF, desF)
 cat("F. T_n, bootstrap version, and skewness and sign tests with the same bootstrap\n")
 print(resF)
-
-## S. Bootstrap version for symmetric Gaussian series
-## with the lengths and the estimates of H of the series of Section 5
-desS <- data.table(series = c("Temperature, 1912-1939", "Temperature, 1970-2026",
-                              "Nile, flows at Aswan", "Nile, minima at Roda"),
-                   n = c(335, 681, 100, 663), H = c(0.21, 0.24, 0.80, 0.83), M = 2000)
-simS <- run_chunks(desS, function(d, m) matrix(vapply(seq_len(m), function(r)
-  boot_pvalue(fgn_dh(d$n, d$H)), numeric(1)), ncol = 1, dimnames = list(NULL, "p_boot")),
-  "simS_short.rds", 50L, size = 100)
-resS <- simS$res[, .(boot = mean(p_boot <= 0.05)), by = i]
-cat("S. bootstrap version, short series\n")
-print(cbind(desS[resS$i], boot = resS$boot))
 
 ## G. Curved or broken trends, symmetric fluctuations
 desG <- rbind(CJ(shape = c("curve", "middle", "quarter"), delta = c(0.1, 0.3, 1, 2), H = H_ROB, M = 2000))

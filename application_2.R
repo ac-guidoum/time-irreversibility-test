@@ -1,4 +1,4 @@
-## Nile River, Section 5.2: Table 12 and Figure 8.
+## Nile River, Section 5.2: Table 11 and Figure 8.
 ## Annual flows at Aswan, 1871-1970 (n = 100, data set Nile of R), and annual
 ## minima at Roda, 622-1284 (n = 663, data set NileMin of longmemo).
 ## The model is fitted to the storage balance X_t = sum_{j <= t} (y_j - mean(y)).
