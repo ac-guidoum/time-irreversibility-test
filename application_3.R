@@ -223,7 +223,7 @@ fb <- ggplot(size, aes(s, prob, colour = what, linetype = what)) +
   scale_x_log10() +
   scale_y_log10(labels = scales::label_log()) +
   scale_colour_manual(values = c(rises = COL_UP, falls = COL_DOWN), name = NULL) +
-  scale_linetype_manual(values = c(rises = "solid", falls = "dashed"), name = NULL) +
+  scale_linetype_manual(values = c(rises = "dashed", falls = "solid"), name = NULL) +
   labs(x = "size s (log scale)", y = "proportion larger than s")
 fc <- ggplot(scale_R, aes(k, R)) +
   geom_hline(yintercept = 0, linewidth = 0.4) +
