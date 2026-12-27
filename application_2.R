@@ -1,4 +1,4 @@
-## Nile river, Section 5.2: Table 12 and Figure 8.
+## Nile River, Section 5.2: Table 12 and Figure 8.
 ## Annual flows at Aswan, 1871-1970 (n = 100, data set Nile of R), and annual
 ## minima at Roda, 622-1284 (n = 663, data set NileMin of longmemo).
 ## The model is fitted to the storage balance X_t = sum_{j <= t} (y_j - mean(y)).
@@ -140,7 +140,7 @@ row <- function(r) paste(c(r$series, r$n,
                          collapse = " & ")
 writeLines(c(
   "\\begin{table}[!htbp]", "\\centering\\small",
-  "\\caption{Nile river. $\\hat H_{\\mathrm W}$: Whittle estimate (standard error); $\\hat H$: centred estimator ($p=1.5$, $K=10$); $\\hat H^{+}$, $\\hat H^{-}$: log--log slopes of the surplus and deficit moments $(\\E(((X_{s+t}-X_s)^{\\pm})^{3/2}))^{2/3}$ over $t=1,\\dots,40$; $p_{D}$: bootstrap $p$-value of $\\hat H^{-}-\\hat H^{+}$ under the fitted symmetric model ($1999$ replications); $T_n$ ($p=1.5$, $k=1$) and $p$-value of its bootstrap version; $p_{\\mathrm{ADFA}}$: bootstrap $p$-value of the A-DFA difference.}\\label{tab:nile}",
+  "\\caption{Nile River. $\\hat H_{\\mathrm W}$: Whittle estimate (standard error); $\\hat H$: centred estimator ($p=1.5$, $K=10$); $\\hat H^{+}$, $\\hat H^{-}$: log--log slopes of the surplus and deficit moments $(\\E(((X_{s+t}-X_s)^{\\pm})^{3/2}))^{2/3}$ over $t=1,\\dots,40$; $p_{D}$: bootstrap $p$-value of $\\hat H^{-}-\\hat H^{+}$ under the fitted symmetric model ($1999$ replications); $T_n$ ($p=1.5$, $k=1$) and $p$-value of its bootstrap version; $p_{\\mathrm{ADFA}}$: bootstrap $p$-value of the A-DFA difference.}\\label{tab:nile}",
   "\\setlength{\\tabcolsep}{2.5pt}\\footnotesize",
   "\\begin{tabular}{lccccccccc}", "\\toprule",
   "Series & $n$ & $\\hat H_{\\mathrm W}$ & $\\hat H$ & $\\hat H^{+}$ & $\\hat H^{-}$ & $p_D$ & $T_n$ & $p$-value & $p_{\\mathrm{ADFA}}$\\\\",

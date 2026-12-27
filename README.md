@@ -14,7 +14,7 @@ The code tests whether the rises and the falls of a time series are symmetric on
 | `simulations.R` | Section 4: Tables 1, 2, 3 and Figure 2 |
 | `robustness.R` | Section 4: Tables 4, 5, 6, 7 and Figures 3, 4, 5 |
 | `application_1.R` | Section 5.1, global temperature: Tables 8, 9, 10, 11 and Figures 6, 7 |
-| `application_2.R` | Section 5.2, Nile river: Table 12 and Figure 8 |
+| `application_2.R` | Section 5.2, Nile River: Table 12 and Figure 8 |
 | `application_3.R` | Section 5.3, Gila River: Tables 13 to 16 and Figure 9 |
 
 `loadpackages.R` and `main_functions.R` are called by the other scripts. Table 17 (Section 5.4) has no script of its own: it summarizes the results of the three applications.
