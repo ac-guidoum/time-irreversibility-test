@@ -68,5 +68,7 @@ panel_plot <- function(j) {
 fig1 <- wrap_plots(lapply(1:3, panel_plot), nrow = 1) + plot_layout(guides = "collect") &
   theme(legend.position = "top", strip.text = element_text(size = 9.5),
         axis.title = element_text(size = 9), axis.text = element_text(size = 8),
-        plot.margin = margin(1, 5, 1, 1))
+        axis.title.y = element_text(margin = margin(0, 2, 0, 0)),
+        axis.text.y = element_text(angle = 90, hjust = 0.5, vjust = 0.5, margin = margin(0, 1.5, 0, 0)),
+        plot.margin = margin(1, 2, 1, 2))
 ggsave(file.path(path_fig, "fig_gap.pdf"), fig1, width = FIG_WIDTH, height = 2.9, device = cairo_pdf)
