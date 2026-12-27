@@ -36,6 +36,19 @@ The figures are saved in `../Figures/`. Tables 1, 2, 3, 8 and 11 are saved in La
 
 The simulations of Section 4 are already stored in `results/`, so `simulations.R` and `robustness.R` take less than one minute. To run these simulations again, delete the files `sim*.rds`: this takes about 6 minutes for `simulations.R` and up to 105 minutes for `robustness.R` on 11 cores. Each application takes one to two minutes. The random seeds are fixed, and the results do not depend on the number of cores.
 
+## Testing your own series
+
+`X` is a regular series without missing values, for example `X <- c(0, cumsum(Nile - mean(Nile)))` for the storage balance of the Nile at Aswan.
+
+```
+source("loadpackages.R")
+source("main_functions.R")
+symmetry_test(X)[c("H_centred", "T")]
+boot_pvalue(diff(X), B = 999)
+```
+
+The first result gives the estimate of H and the statistic T_n, and the second one the p-value of the bootstrap version, which is the one used in the paper. If the level or the slope of the trend changes strongly, split the series first.
+
 ## Data
 
 - Global temperature: HadCRUT5 monthly series, version 5.2.0.0, Met Office Hadley Centre (https://www.metoffice.gov.uk/hadobs/hadcrut5/).

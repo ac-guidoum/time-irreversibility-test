@@ -136,11 +136,13 @@ cat("T_n under symmetry: sd", round(sd(null_T), 1), " range", round(range(null_T
 
 ## sudden changes of the flow from one day to the next: observed numbers of rises
 ## and falls, and number expected on each side under a symmetric model
+## (EPS: tolerance, so that exact ratios such as 2 are counted)
+EPS <- 1e-9
 lf <- diff(log(d$flow))
 years <- length(lf) / 365.25
 sudden <- rbindlist(lapply(c(1.5, 2, 3), function(f) {
-  up <- sum(lf >= log(f))
-  down <- sum(lf <= -log(f))
+  up <- sum(lf >= log(f) - EPS)
+  down <- sum(lf <= -log(f) + EPS)
   data.table(factor = f, rises = up, falls = down, symmetric = (up + down) / 2,
              missed = 100 * (1 - (up + down) / (2 * up)),
              rises_per_year = up / years, symmetric_per_year = (up + down) / 2 / years)
@@ -151,7 +153,7 @@ print(sudden, digits = 3)
 hyear_day <- as.integer(format(d$date + 92, "%Y"))
 annual_max <- tapply(d$flow, hyear_day, max)[table(hyear_day) >= 365]
 cat("doublings reaching the median annual maximum:",
-    sum(d$flow[-1][lf >= log(2)] >= median(annual_max)), "\n")
+    sum(d$flow[-1][lf >= log(2) - EPS] >= median(annual_max)), "\n")
 
 ## largest rise from one day to the next in each hydrological year (October to
 ## September). Symmetric model: the dates and the sizes of the daily changes are
@@ -161,12 +163,12 @@ full <- as.integer(names(which(table(hyear) >= 365)))
 in_full <- hyear %in% full
 size_y <- split(abs(lf[in_full]), hyear[in_full])
 annual_summary <- function(m) c(median = exp(median(m)), one_in_ten = exp(unname(quantile(m, 0.9))),
-                                doubled = sum(m >= log(2)), five = sum(m >= log(5)))
+                                doubled = sum(m >= log(2) - EPS), five = sum(m >= log(5) - EPS))
 annual_obs <- annual_summary(tapply(lf[in_full], hyear[in_full], max))
 annual_sim <- function(i) annual_summary(vapply(size_y, function(s)
   max(s * sample(c(-1, 1), length(s), TRUE)), numeric(1)))
 annual <- future.apply::future_sapply(1:10000, annual_sim, future.seed = 4007L,
-                                      future.globals = c("annual_sim", "annual_summary", "size_y"))
+                                      future.globals = c("annual_sim", "annual_summary", "size_y", "EPS"))
 cat("hydrological years:", length(full), " from", min(full), "to", max(full), "\n")
 print(cbind(observed = annual_obs, symmetric = apply(annual, 1, median),
             t(apply(annual, 1, quantile, c(0.025, 0.975))),
@@ -187,11 +189,11 @@ season_R <- function(s) {
     sum(num[i]) / sum(den[i])
   })
   data.table(season = s, R = sum(num) / sum(den), low = quantile(b, 0.025), high = quantile(b, 0.975),
-             doubled = sum(lf[w] >= log(2)), halved = sum(lf[w] <= -log(2)))
+             doubled = sum(lf[w] >= log(2) - EPS), halved = sum(lf[w] <= -log(2) + EPS))
 }
 tab_season <- rbindlist(future.apply::future_lapply(c("winter", "spring", "summer", "autumn"), season_R,
   future.seed = 4006L, future.packages = "data.table",
-  future.globals = c("season_R", "season", "dx", "lf", "P")))
+  future.globals = c("season_R", "season", "dx", "lf", "P", "EPS")))
 print(tab_season, digits = 3)
 
 ## Figure: (a) one year of flow; (b) sizes of the daily rises and falls;
@@ -233,20 +235,22 @@ fc <- ggplot(scale_R, aes(k, R)) +
 COL_NULL <- "#7570b3"
 gauss <- data.table(T = seq(-70, 70, by = 0.5))
 gauss[, dens := dnorm(T, 0, sd(null_T))]
+lab_d <- c(gauss = "Gaussian curve", obs = bquote(bold(T[n] == .(sprintf("%.1f", T_obs)))))
 fd <- ggplot(data.table(T = null_T, panel = "(d) Symmetry test"), aes(T)) +
   geom_histogram(aes(y = after_stat(density)), binwidth = 5, boundary = 0, fill = "grey75",
                  colour = "grey45", linewidth = 0.2, alpha = 0.7) +
-  geom_line(data = gauss, aes(T, dens), colour = COL_NULL, linewidth = 0.9) +
-  annotate("segment", x = T_obs, xend = T_obs, y = 0, yend = 0.0145, colour = "black", linewidth = 1.1) +
-  annotate("point", x = T_obs, y = 0.0145, colour = "black", size = 2.2) +
-  annotate("text", x = T_obs + 8, y = 0.0165, hjust = 1, colour = "black", fontface = "bold", size = 3,
-           label = sprintf("bold(observed~T[n]==bold('%.1f'))", T_obs), parse = TRUE) +
-  annotate("text", x = 22, y = 0.0215, hjust = 0, colour = COL_NULL, fontface = "bold", size = 3,
-           label = "Gaussian curve") +
+  geom_line(data = gauss, aes(T, dens, colour = "gauss", linetype = "gauss"), linewidth = 0.9) +
+  geom_vline(data = data.table(x = T_obs), aes(xintercept = x, colour = "obs", linetype = "obs"), linewidth = 0.9) +
+  scale_colour_manual(values = c(gauss = COL_NULL, obs = "black"), labels = lab_d, name = NULL) +
+  scale_linetype_manual(values = c(gauss = "solid", obs = "dotted"), labels = lab_d, name = NULL) +
   facet_wrap(~panel) +
   scale_x_continuous(breaks = seq(-50, 150, by = 50)) +
-  coord_cartesian(xlim = c(-68, 146)) +
-  labs(x = expression(bold("test statistic T"[n])), y = "density")
+  coord_cartesian(xlim = c(-68, 146), ylim = c(0, 0.036)) +
+  labs(x = expression(bold("test statistic T"[n])), y = "density") +
+  theme(legend.position = "inside", legend.position.inside = c(0.01, 0.99), legend.justification = c(0, 1),
+        legend.direction = "vertical", legend.key.width = unit(0.8, "cm"), legend.key.height = unit(0.4, "cm"),
+        legend.text = element_text(size = 9), legend.margin = margin(0, 0, 0, 0),
+        legend.background = element_blank())
 ggsave(file.path(path_fig, "fig_gila.pdf"),
-       (fa + fb) / (fc + fd) + plot_layout(guides = "collect") & theme(legend.position = "top"),
+       (fa + fb) / (fc + fd),
        width = FIG_WIDTH, height = 5, device = cairo_pdf)

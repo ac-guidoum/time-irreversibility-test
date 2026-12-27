@@ -162,7 +162,7 @@ pw[a == 0, ADFA := 0.05]
 print(pw)
 pw <- melt(pw, id.vars = c("H", "a"), variable.name = "method", value.name = "power")
 pw[, method := factor(method, levels = c("T_n", "HVG", "ADFA"))]
-labm <- c(T_n = "symmetry test", HVG = "visibility graph", ADFA = "A-DFA")
+labm <- c(T_n = "symmetry test", HVG = "horizontal visibility graph", ADFA = "A-DFA")
 fig2 <- ggplot(pw, aes(a, power, colour = method, shape = method, linetype = method)) +
   geom_hline(yintercept = 0.05, linetype = "dotted", linewidth = 0.6) +
   geom_line(linewidth = 0.6) + geom_point(size = 2.2) +
