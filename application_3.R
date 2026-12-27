@@ -240,15 +240,16 @@ fd <- ggplot(data.table(T = null_T, panel = "(d) Symmetry test"), aes(T)) +
   geom_histogram(aes(y = after_stat(density)), binwidth = 5, boundary = 0, fill = "grey75",
                  colour = "grey45", linewidth = 0.2, alpha = 0.7) +
   geom_line(data = gauss, aes(T, dens, colour = "gauss", linetype = "gauss"), linewidth = 0.9) +
-  geom_vline(data = data.table(x = T_obs), aes(xintercept = x, colour = "obs", linetype = "obs"), linewidth = 0.9) +
+  geom_vline(data = data.table(x = T_obs), aes(xintercept = x, colour = "obs", linetype = "obs"), linewidth = 0.9,
+             key_glyph = "path") +
   scale_colour_manual(values = c(gauss = COL_NULL, obs = "black"), labels = lab_d, name = NULL) +
-  scale_linetype_manual(values = c(gauss = "solid", obs = "dotted"), labels = lab_d, name = NULL) +
+  scale_linetype_manual(values = c(gauss = "solid", obs = "dashed"), labels = lab_d, name = NULL) +
   facet_wrap(~panel) +
   scale_x_continuous(breaks = seq(-50, 150, by = 50)) +
   coord_cartesian(xlim = c(-68, 146), ylim = c(0, 0.036)) +
   labs(x = expression(bold("test statistic T"[n])), y = "density") +
   theme(legend.position = "inside", legend.position.inside = c(0.01, 0.99), legend.justification = c(0, 1),
-        legend.direction = "vertical", legend.key.width = unit(0.8, "cm"), legend.key.height = unit(0.4, "cm"),
+        legend.direction = "vertical", legend.key.width = unit(1.1, "cm"), legend.key.height = unit(0.4, "cm"),
         legend.text = element_text(size = 9), legend.margin = margin(0, 0, 0, 0),
         legend.background = element_blank())
 ggsave(file.path(path_fig, "fig_gila.pdf"),
