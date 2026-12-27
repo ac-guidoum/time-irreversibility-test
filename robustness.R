@@ -215,30 +215,33 @@ resW <- cbind(desW[resW$i, .(H, n)], resW[, .(mean, low, high)])
 cat("exponent of the visibility graph: mean and 95% interval\n")
 print(resW)
 
-## Figure 5: (a) exponent of the visibility graph and (b) rejection rates, against the length
-labH <- c(`0.2` = "H = 0.20", `0.5` = "H = 0.50", `0.8` = "H = 0.80")
-g1 <- ggplot(resW, aes(n, mean, colour = factor(H), fill = factor(H), shape = factor(H))) +
-  geom_ribbon(aes(ymin = low, ymax = high), alpha = 0.2, colour = NA) +
+## Figure 5: (a)-(c) exponent of the visibility graph and (d)-(i) rejection rates,
+## against the length of the series; one column for each value of H
+x_length <- function(b) scale_x_log10(breaks = b, minor_breaks = NULL, expand = expansion(mult = 0.1))
+panel_lab <- function(first, text) {
+  function(h) sprintf("(%s) H = %.2f%s", letters[first + match(as.numeric(h), H_ROB) - 1], as.numeric(h), text)
+}
+g1 <- ggplot(resW, aes(n, mean)) +
+  geom_ribbon(aes(ymin = low, ymax = high), fill = COL_ZONES[["blue"]], alpha = ALPHA_ZONE) +
   geom_vline(xintercept = 1000, linetype = "dashed", linewidth = 0.6) +
-  geom_line(linewidth = 0.6) + geom_point(size = 2.2) +
-  facet_wrap(~"(a) Exponent of the natural graph") +
-  scale_x_log10(breaks = c(100, 250, 500, 1000, 2000, 5000), minor_breaks = NULL) +
-  scale_colour_manual(values = c("#1f78b4", "#636363", "#b8860b"), labels = labH, name = NULL) +
-  scale_fill_manual(values = c("#1f78b4", "#636363", "#b8860b"), labels = labH, name = NULL) +
-  scale_shape_manual(values = c(16, 15, 17), labels = labH, name = NULL) +
-  labs(x = "length of the series (log scale)", y = "estimated exponent") +
-  theme(legend.key.width = unit(0.6, "cm"), legend.text = element_text(size = 9, face = "bold.italic"))
-pwV <- melt(resV[H == 0.5 & a == 0.1], id.vars = c("H", "a", "n"), variable.name = "method", value.name = "power")
-labV <- c(test = "symmetry test", HVG = "horizontal graph")
-g2 <- ggplot(pwV, aes(n, power, colour = method, shape = method, linetype = method)) +
-  geom_hline(yintercept = 0.05, linetype = "dotted", linewidth = 0.6) +
-  geom_line(linewidth = 0.6) + geom_point(size = 2.2) +
-  facet_wrap(~"(b) Rejection rate, H = 0.50, a = 0.1") +
-  scale_x_log10(breaks = N_SHORT, minor_breaks = NULL) +
-  scale_y_continuous(labels = scales::percent, limits = c(0, 1)) +
-  scale_colour_manual(values = c(COL_UP, "#7570b3"), labels = labV, name = NULL) +
-  scale_shape_manual(values = c(16, 15), labels = labV, name = NULL) +
-  scale_linetype_manual(values = c("solid", "longdash"), labels = labV, name = NULL) +
-  labs(x = "length of the series (log scale)", y = "rejection rate") +
-  theme(legend.key.width = unit(0.8, "cm"), legend.text = element_text(size = 9, face = "bold.italic"))
-ggsave(file.path(path_fig, "fig_length.pdf"), g1 + g2, width = FIG_WIDTH, height = 3.1, device = cairo_pdf)
+  geom_line(linewidth = 0.6, colour = "#1f78b4") + geom_point(size = 2, colour = "#1f78b4") +
+  facet_wrap(~H, labeller = as_labeller(panel_lab(1, ""))) +
+  x_length(c(100, 250, 1000, 5000)) +
+  labs(x = NULL, y = "exponent")
+pwV <- melt(resV[a > 0], id.vars = c("H", "a", "n"), variable.name = "method", value.name = "power")
+labV <- c(test = "symmetry test", HVG = "horizontal visibility graph")
+power_row <- function(a0, first, xlab) {
+  ggplot(pwV[a == a0], aes(n, power, colour = method, shape = method, linetype = method)) +
+    geom_hline(yintercept = 0.05, linetype = "dotted", linewidth = 0.6) +
+    geom_line(linewidth = 0.6) + geom_point(size = 2) +
+    facet_wrap(~H, labeller = as_labeller(panel_lab(first, sprintf(", a = %.1f", a0)))) +
+    x_length(N_SHORT) +
+    scale_y_continuous(labels = scales::percent, limits = c(0, 1)) +
+    scale_colour_manual(values = c(COL_UP, "#7570b3"), labels = labV, name = NULL) +
+    scale_shape_manual(values = c(16, 15), labels = labV, name = NULL) +
+    scale_linetype_manual(values = c("solid", "longdash"), labels = labV, name = NULL) +
+    labs(x = xlab, y = "rejection rate")
+}
+g2 <- power_row(0.1, 4, NULL)
+g3 <- power_row(0.2, 7, "length of the series (log scale)") + theme(legend.position = "none")
+ggsave(file.path(path_fig, "fig_length.pdf"), g1 / g2 / g3, width = FIG_WIDTH, height = 6.2, device = cairo_pdf)
