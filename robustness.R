@@ -103,17 +103,20 @@ H_ROB <- c(0.2, 0.5, 0.8)
 desF <- rbind(CJ(type = "null", H = H_ROB, a = 0, M = 2000),
               CJ(type = "student", H = H_ROB, a = c(5, 10), M = 2000),
               CJ(type = "quad", H = H_ROB, a = 0.02, M = 2000),
-              CJ(type = "slope", H = H_ROB, a = c(0.3, 1), M = 2000))
+              CJ(type = "slope", H = H_ROB, a = c(0.3, 1), M = 2000),
+              CJ(type = "scale", H = H_ROB, a = 0.04, M = 2000))
 simF <- run_chunks(desF, function(d, m) t(vapply(seq_len(m), function(r) {
   y <- increments(d$type, N_OBS, d$H, d$a)
-  c(stats_multi(c(0, cumsum(y)), P_TEST)[1, 2:4], p_boot = boot_pvalue(y))
-}, numeric(4))), "simF_bootstrap.rds", 52L, size = 20, vars = c("N_OBS", "P_TEST"))
+  pv <- boot_pvalue_simple(y)
+  c(stats_multi(c(0, cumsum(y)), P_TEST)[1, 2:4], p_boot = pv[[1]], p_skew = pv[[2]], p_sign = pv[[3]])
+}, numeric(6))), "simF_bootstrap.rds", 52L, size = 20, vars = c("N_OBS", "P_TEST"))
 summary_F <- function(sim, des) {
-  s <- sim$res[, .(T_n = mean(abs(Tn_test(B, H, lg)) > Z975), boot = mean(p_boot <= 0.05), H_hat = mean(H)), by = i]
-  cbind(des[s$i, .(type, H, a)], s[, .(T_n, boot, H_hat)])
+  s <- sim$res[, .(T_n = mean(abs(Tn_test(B, H, lg)) > Z975), boot = mean(p_boot <= 0.05),
+                   skew = mean(p_skew <= 0.05), sign = mean(p_sign <= 0.05), H_hat = mean(H)), by = i]
+  cbind(des[s$i, .(type, H, a)], s[, .(T_n, boot, skew, sign, H_hat)])
 }
 resF <- summary_F(simF, desF)
-cat("F. T_n and bootstrap version\n")
+cat("F. T_n, bootstrap version, and skewness and sign tests with the same bootstrap\n")
 print(resF)
 
 ## S. Bootstrap version for symmetric Gaussian series

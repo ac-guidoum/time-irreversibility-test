@@ -34,7 +34,7 @@ Rscript application_3.R
 
 The figures are saved in `../Figures/`. Tables 1, 2, 3, 8 and 11 are saved in LaTeX in `../Tables/`, and the numbers of the other tables are printed in the console.
 
-The simulations of Section 4 are already stored in `results/`, so `simulations.R` and `robustness.R` take less than one minute. To run these simulations again, delete the files `sim*.rds`: this takes about 6 minutes for `simulations.R` and up to 75 minutes for `robustness.R` on 11 cores. Each application takes one to two minutes. The random seeds are fixed, and the results do not depend on the number of cores.
+The simulations of Section 4 are already stored in `results/`, so `simulations.R` and `robustness.R` take less than one minute. To run these simulations again, delete the files `sim*.rds`: this takes about 6 minutes for `simulations.R` and up to 90 minutes for `robustness.R` on 11 cores. Each application takes one to two minutes. The random seeds are fixed, and the results do not depend on the number of cores.
 
 ## Data
 

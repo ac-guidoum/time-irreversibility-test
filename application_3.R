@@ -56,7 +56,7 @@ if (file.exists(f_tab)) {
 } else {
   res <- future.apply::future_lapply(series, test_daily, B = B_BOOT, future.seed = 4001L,
     future.globals = c("test_daily", "P", "stats_multi", "sigma2_B", "odd_weights", "rho_k", "V3", "dpi0",
-                       "mu_abs", "ols_slope", "boot_pvalue", "boot_ratio", "ratio_R"))
+                       "mu_abs", "ols_slope", "boot_pvalue", "boot_ratio", "boot_values", "ratio_R"))
   res <- data.table(series = names(series), do.call(rbind, res))
   saveRDS(res, f_tab)
 }
@@ -146,6 +146,12 @@ sudden <- rbindlist(lapply(c(1.5, 2, 3), function(f) {
              rises_per_year = up / years, symmetric_per_year = (up + down) / 2 / years)
 }))
 print(sudden, digits = 3)
+
+## doublings that reach the median of the annual maxima (complete hydrological years)
+hyear_day <- as.integer(format(d$date + 92, "%Y"))
+annual_max <- tapply(d$flow, hyear_day, max)[table(hyear_day) >= 365]
+cat("doublings reaching the median annual maximum:",
+    sum(d$flow[-1][lf >= log(2)] >= median(annual_max)), "\n")
 
 ## largest rise from one day to the next in each hydrological year (October to
 ## September). Symmetric model: the dates and the sizes of the daily changes are

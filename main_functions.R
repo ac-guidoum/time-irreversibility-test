@@ -221,8 +221,8 @@ ratio_R <- function(y, p = 1.5) {
   sum(sign(d) * ap) / sum(ap)
 }
 
-## bootstrap values of R_n; one FFT gives two independent samples
-boot_ratio <- function(y, B, p = 1.5, K = 10) {
+## bootstrap values of a statistic; one FFT gives two independent samples
+boot_values <- function(y, B, stat, p = 1.5, K = 10) {
   n <- length(y)
   ns <- qnorm(rank(y) / (n + 1))
   h <- min(max(stats_multi(c(0, cumsum(ns)), p, K)[1, "H"], 0.02), 0.98)
@@ -234,14 +234,31 @@ boot_ratio <- function(y, B, p = 1.5, K = 10) {
   sl <- sqrt(pmax(Re(fft(cc)), 0) / m)
   out <- vapply(seq_len(ceiling(B / 2)), function(b) {
     f <- fft(sl * complex(real = rnorm(m), imaginary = rnorm(m)))[1:n]
-    c(ratio_R(q[pmax(1, ceiling(pnorm(Re(f)) * 2 * n))], p),
-      ratio_R(q[pmax(1, ceiling(pnorm(Im(f)) * 2 * n))], p))
-  }, numeric(2))
-  out[seq_len(B)]
+    c(stat(q[pmax(1, ceiling(pnorm(Re(f)) * 2 * n))]),
+      stat(q[pmax(1, ceiling(pnorm(Im(f)) * 2 * n))]))
+  }, numeric(2 * length(stat(y))))
+  matrix(out, nrow = length(stat(y)))[, seq_len(B), drop = FALSE]
 }
+
+## bootstrap values of R_n
+boot_ratio <- function(y, B, p = 1.5, K = 10)
+  as.vector(boot_values(y, B, function(z) ratio_R(z, p), p, K))
 
 boot_pvalue <- function(y, B = 199, p = 1.5, K = 10) {
   (1 + sum(abs(boot_ratio(y, B, p, K)) >= abs(ratio_R(y, p)))) / (B + 1)
+}
+
+## R_n, skewness and difference between the proportions of rises and falls,
+## all computed on the centered increments
+simple_stats <- function(y) {
+  d <- y - mean(y)
+  c(ratio = ratio_R(y), skewness = mean(d^3) / mean(d^2)^1.5, sign = mean(sign(d)))
+}
+
+## p-values of these statistics with the same bootstrap samples
+boot_pvalue_simple <- function(y, B = 199) {
+  s <- abs(boot_values(y, B, simple_stats))
+  (1 + rowSums(s >= abs(simple_stats(y)))) / (B + 1)
 }
 
 ## same p-value with the bootstrap samples computed in parallel (data analysis)
@@ -250,7 +267,7 @@ boot_pvalue_par <- function(y, seed, chunks = 20, size = 500, p = 1.5, K = 10) {
   force(y)
   r <- unlist(future.apply::future_lapply(seq_len(chunks), function(i) boot_ratio(y, size, p, K),
     future.seed = seed,
-    future.globals = c("boot_ratio", "stats_multi", "ratio_R", "rho_k", "ols_slope", "mu_abs",
+    future.globals = c("boot_ratio", "boot_values", "stats_multi", "ratio_R", "rho_k", "ols_slope", "mu_abs",
                        "y", "size", "p", "K")))
   (1 + sum(abs(r) >= abs(ratio_R(y, p)))) / (length(r) + 1)
 }

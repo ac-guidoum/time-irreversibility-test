@@ -205,6 +205,22 @@ cat("without December 1929: p-value of T_n",
     round(unname(symmetry_test(x2_mod, p = P, K = K)["p_value"]), 3), " bootstrap version",
     round(boot_pvalue_par(diff(x2_mod), 3102L), 3), "\n")
 
+## segment 1970-2026: effect of its end, because of a possible recent acceleration
+for (to in c(2009, 2014)) {
+  y <- diff(hc[year >= 1970 & year <= to, anomaly])
+  cat("1970 to", to, ": bootstrap p-value", round(boot_pvalue_par(y, 3110L + to), 3), "\n")
+}
+
+## gap predicted with the least-squares slope instead of the centered estimator
+for (i in c(2, 4)) {
+  x <- hc[year >= PERIODS[[i]][1] & year <= PERIODS[[i]][2], anomaly]
+  b <- unname(coef(lm(x ~ seq_along(x)))[2])
+  gap <- vapply(c(10, KMAX), function(k) naive_bias(res_temp$H[i], b / res_temp$gamma[i], k, "plus") -
+                  naive_bias(res_temp$H[i], b / res_temp$gamma[i], k, "minus"), numeric(1))
+  cat(res_temp$period[i], ": least-squares slope per decade", round(120 * b, 3),
+      " predicted gap for K = 10 and 24:", round(gap, 3), "\n")
+}
+
 ## power of T_n for the four segments
 power_temp <- CJ(i = seq_along(PERIODS), a = c(0, 0.05, 0.1))
 power_temp[, rejection := future.apply::future_mapply(function(i, a) {
